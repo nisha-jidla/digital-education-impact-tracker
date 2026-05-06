@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Education Impact Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:ital,wght@0,300;0,600;0,900;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2128;
+    --border: #30363d;
+    --accent: #e8a838;
+    --accent2: #58a6ff;
+    --accent3: #3fb950;
+    --accent4: #f85149;
+    --text: #e6edf3;
+    --text-muted: #7d8590;
+    --text-dim: #484f58;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(88,166,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(88,166,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+    animation: fadeDown 0.5s ease both;
+  }
+
+  .header-left h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 1.8rem;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .header-left h1 span { color: var(--accent); }
+
+  .header-left p {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    margin-top: 0.3rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .header-right { text-align: right; font-size: 0.7rem; color: var(--text-muted); }
+
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(63,185,80,0.1);
+    border: 1px solid rgba(63,185,80,0.3);
+    color: var(--accent3);
+    padding: 0.25rem 0.75rem;
+    border-radius: 2rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .live-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent3);
+    animation: pulse 2s infinite;
+  }
+
+  /* Tab Nav */
+  .tab-nav {
+    display: flex;
+    gap: 0;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    animation: fadeDown 0.5s ease 0.1s both;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    padding: 0.6rem 1.1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    margin-bottom: -1px;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab-panel { display: none; animation: fadeUp 0.3s ease both; }
+  .tab-panel.active { display: block; }
+
+  /* ============ SHARED COMPONENTS ============ */
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+  .mb { margin-bottom: 1rem; }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .panel-title {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+
+  .panel-tag {
+    font-size: 0.58rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 0.15rem 0.45rem;
+    border-radius: 3px;
+    color: var(--text-dim);
+  }
+
+  /* KPI cards */
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .kpi-amber::after { background: var(--accent); }
+  .kpi-blue::after  { background: var(--accent2); }
+  .kpi-green::after { background: var(--accent3); }
+  .kpi-red::after   { background: var(--accent4); }
+
+  .kpi-label {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .kpi-value {
+    font-family: 'Fraunces', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+
+  .kpi-amber .kpi-value { color: var(--accent); }
+  .kpi-blue  .kpi-value { color: var(--accent2); }
+  .kpi-green .kpi-value { color: var(--accent3); }
+  .kpi-red   .kpi-value { color: var(--accent4); }
+
+  .kpi-sub   { font-size: 0.6rem; color: var(--text-dim); }
+  .kpi-trend { font-size: 0.62rem; margin-top: 0.25rem; }
+  .trend-up  { color: var(--accent3); }
+  .trend-dn  { color: var(--accent4); }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 0.68rem; }
+  th {
+    text-align: left;
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    padding: 0 0 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+  td {
+    padding: 0.55rem 0;
+    border-bottom: 1px solid rgba(48,54,61,0.4);
+    color: var(--text-muted);
+    vertical-align: middle;
+  }
+  td:first-child { color: var(--text); }
+
+  .badge {
+    display: inline-block;
+    padding: 0.12rem 0.45rem;
+    border-radius: 2px;
+    font-size: 0.58rem;
+    letter-spacing: 0.04em;
+  }
+  .b-ok   { background:rgba(63,185,80,0.1);  color:var(--accent3); border:1px solid rgba(63,185,80,0.2); }
+  .b-warn { background:rgba(232,168,56,0.1); color:var(--accent);  border:1px solid rgba(232,168,56,0.2); }
+  .b-flag { background:rgba(248,81,73,0.1);  color:var(--accent4); border:1px solid rgba(248,81,73,0.2); }
+  .b-info { background:rgba(88,166,255,0.1); color:var(--accent2); border:1px solid rgba(88,166,255,0.2); }
+
+  /* Progress */
+  .progress-row { margin-bottom: 0.85rem; }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    margin-bottom: 0.3rem;
+  }
+  .progress-label span:last-child { color: var(--text); }
+  .progress-track {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+    width: 0;
+  }
+
+  /* Flag items */
+  .flag-item {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(48,54,61,0.4);
+  }
+  .flag-item:last-child { border-bottom: none; }
+  .flag-icon {
+    width: 26px; height: 26px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem;
+    flex-shrink: 0;
+  }
+  .fi-high { background:rgba(248,81,73,0.15);  color:var(--accent4); border:1px solid rgba(248,81,73,0.2); }
+  .fi-med  { background:rgba(232,168,56,0.15); color:var(--accent);  border:1px solid rgba(232,168,56,0.2); }
+  .fi-low  { background:rgba(88,166,255,0.15); color:var(--accent2); border:1px solid rgba(88,166,255,0.2); }
+  .flag-text strong { display:block; font-size:0.68rem; color:var(--text); margin-bottom:0.15rem; }
+  .flag-text span   { font-size:0.6rem; color:var(--text-muted); }
+
+  /* Testimonial cards */
+  .testimonial-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.1rem;
+    position: relative;
+  }
+  .testimonial-card::before {
+    content: '"';
+    font-family: 'Fraunces', serif;
+    font-size: 3rem;
+    color: var(--accent);
+    opacity: 0.3;
+    position: absolute;
+    top: 0.2rem; left: 0.8rem;
+    line-height: 1;
+  }
+  .testimonial-text {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 0.8rem;
+    padding-top: 1rem;
+    font-style: italic;
+  }
+  .testimonial-meta { display: flex; justify-content: space-between; align-items: center; }
+  .testimonial-who strong { display:block; font-size:0.65rem; color:var(--text); }
+  .testimonial-who span   { font-size:0.6rem; color:var(--text-muted); }
+  .impact-pill {
+    font-size: 0.58rem;
+    background: rgba(232,168,56,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(232,168,56,0.2);
+    padding: 0.2rem 0.5rem;
+    border-radius: 2rem;
+  }
+
+  /* Form styles */
+  .form-section { margin-bottom: 1.5rem; }
+  .form-section-title {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid rgba(232,168,56,0.2);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+  .form-group label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.5rem 0.7rem;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .form-group textarea { resize: vertical; min-height: 70px; }
+  .form-group select option { background: var(--surface2); }
+  .form-hint { font-size: 0.58rem; color: var(--text-dim); }
+  .required-mark { color: var(--accent4); }
+
+  .btn {
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    font-weight: 500;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-outline {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--text-muted); color: var(--text); opacity: 1; }
+
+  /* Grant report */
+  .grant-kpi {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.8rem;
+    background: var(--surface2);
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    margin-bottom: 0.6rem;
+  }
+  .grant-kpi-icon {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+  .grant-kpi-text strong { display:block; font-size:0.65rem; color:var(--text); }
+  .grant-kpi-text span   { font-size:0.58rem; color:var(--text-muted); }
+
+  .narrative-block {
+    background: var(--surface2);
+    border-left: 2px solid var(--accent);
+    padding: 0.85rem 1rem;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Guidelines */
+  .guideline-step {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(48,54,61,0.4);
+  }
+  .guideline-step:last-child { border-bottom: none; }
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(232,168,56,0.1);
+    border: 1px solid rgba(232,168,56,0.3);
+    color: var(--accent);
+    font-size: 0.65rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+  }
+  .step-content strong { display:block; font-size:0.7rem; color:var(--text); margin-bottom:0.25rem; }
+  .step-content p { font-size:0.62rem; color:var(--text-muted); line-height:1.5; }
+  .step-content ul { padding-left: 1rem; margin-top: 0.3rem; }
+  .step-content ul li { font-size:0.62rem; color:var(--text-muted); margin-bottom:0.2rem; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    background: var(--accent);
+    color: #0d1117;
+    padding: 0.75rem 1.25rem;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 500;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    z-index: 999;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity:0; transform:translateY(-12px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(12px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; }
+    50%      { opacity:0.3; }
+  }
+
+  footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  @media(max-width:768px){
+    .grid-2,.grid-3,.grid-4,.form-grid { grid-template-columns:1fr; }
+    header { flex-direction:column; gap:0.75rem; }
+    .header-right { text-align:left; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header>
+    <div class="header-left">
+      <h1>Digital Education<br><span>Impact Tracker</span></h1>
+      <p>International Programmes · Data &amp; Coordination Platform · 2024</p>
+    </div>
+    <div class="header-right">
+      <div class="live-badge">Live Dashboard</div>
+      <div id="ts"></div>
+    </div>
+  </header>
+
+  <!-- Tab Nav -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="showTab('overview',this)">📊 Overview</button>
+    <button class="tab-btn" onclick="showTab('delivery',this)">📦 Delivery Log</button>
+    <button class="tab-btn" onclick="showTab('quality',this)">🔍 Data Quality</button>
+    <button class="tab-btn" onclick="showTab('feedback',this)">💬 Beneficiary Feedback</button>
+    <button class="tab-btn" onclick="showTab('collection',this)">📋 Data Collection</button>
+    <button class="tab-btn" onclick="showTab('grants',this)">📄 Grant Reporting</button>
+  </nav>
+
+  <!-- ======== TAB 1: OVERVIEW ======== -->
+  <div id="tab-overview" class="tab-panel active">
+
+    <div class="grid-4 mb">
+      <div class="kpi-card kpi-amber">
+        <div class="kpi-label">Computers Deployed</div>
+        <div class="kpi-value"><span class="cu" data-t="4821">0</span></div>
+        <div class="kpi-sub">units this year</div>
+        <div class="kpi-trend trend-up">↑ 12% vs last year</div>
+      </div>
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-label">Schools Reached</div>
+        <div class="kpi-value"><span class="cu" data-t="143">0</span></div>
+        <div class="kpi-sub">active partner schools</div>
+        <div class="kpi-trend trend-up">↑ 8 new this quarter</div>
+      </div>
+      <div class="kpi-card kpi-green">
+        <div class="kpi-label">Students Impacted</div>
+        <div class="kpi-value"><span class="cu" data-t="38400">0</span></div>
+        <div class="kpi-sub">estimated beneficiaries</div>
+        <div class="kpi-trend trend-up">↑ 6,200 since Q1</div>
+      </div>
+      <div class="kpi-card kpi-red">
+        <div class="kpi-label">Data Flags</div>
+        <div class="kpi-value"><span class="cu" data-t="7">0</span></div>
+        <div class="kpi-sub">records need review</div>
+        <div class="kpi-trend trend-dn">↑ 3 new this week</div>
+      </div>
+    </div>
+
+    <div class="grid-2 mb">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Monthly Deployment Trend</span>
+          <span class="panel-tag">Jan–Dec 2024</span>
+        </div>
+        <canvas id="trendChart" height="160"></canvas>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Regional Target Progress</span>
+          <span class="panel-tag">% of annual target</span>
+        </div>
+        <div style="padding-top:0.5rem">
+          <div class="progress-row">
+            <div class="progress-label"><span>Central Malawi</span><span>78%</span></div>
+            <div class="progress-track"><div class="progress-fill" data-w="78" style="background:var(--accent)"></div></div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-label"><span>Northern Malawi</span><span>61%</span></div>
+            <div class="progress-track"><div class="progress-fill" data-w="61" style="background:var(--accent2)"></div></div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-label"><span>Southern Malawi</span><span>84%</span></div>
+            <div class="progress-track"><div class="progress-fill" data-w="84" style="background:var(--accent3)"></div></div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-label"><span>Lilongwe Urban</span><span>45%</span></div>
+            <div class="progress-track"><div class="progress-fill" data-w="45" style="background:var(--accent4)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Key Insights &amp; Recommendations</span>
+        <span class="panel-tag">auto-generated</span>
+      </div>
+      <div class="grid-3">
+        <div style="padding:0.8rem;background:var(--surface2);border-radius:6px;border:1px solid var(--border)">
+          <div style="color:var(--accent3);font-size:0.6rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.4rem">✓ On Track</div>
+          <div style="font-size:0.68rem;color:var(--text);margin-bottom:0.3rem">Southern Malawi exceeding targets</div>
+          <div style="font-size:0.6rem;color:var(--text-muted)">84% of annual target reached by end of October. At current rate, will exceed by ~200 units.</div>
+        </div>
+        <div style="padding:0.8rem;background:var(--surface2);border-radius:6px;border:1px solid rgba(232,168,56,0.2)">
+          <div style="color:var(--accent);font-size:0.6rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.4rem">⚠ Attention</div>
+          <div style="font-size:0.68rem;color:var(--text);margin-bottom:0.3rem">Lilongwe Urban falling behind</div>
+          <div style="font-size:0.6rem;color:var(--text-muted)">Only 45% of target reached. Recommend investigating logistical bottlenecks and partner capacity.</div>
+        </div>
+        <div style="padding:0.8rem;background:var(--surface2);border-radius:6px;border:1px solid rgba(248,81,73,0.2)">
+          <div style="color:var(--accent4);font-size:0.6rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.4rem">✗ Action Needed</div>
+          <div style="font-size:0.68rem;color:var(--text);margin-bottom:0.3rem">7 data quality issues unresolved</div>
+          <div style="font-size:0.6rem;color:var(--text-muted)">2 high-priority flags require immediate reconciliation before Q4 grant report submission.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== TAB 2: DELIVERY LOG ======== -->
+  <div id="tab-delivery" class="tab-panel">
+
+    <div class="grid-4 mb">
+      <div class="kpi-card kpi-green">
+        <div class="kpi-label">Verified Deliveries</div>
+        <div class="kpi-value" style="font-size:1.6rem">89</div>
+        <div class="kpi-sub">confirmed this month</div>
+      </div>
+      <div class="kpi-card kpi-amber">
+        <div class="kpi-label">Pending Confirmation</div>
+        <div class="kpi-value" style="font-size:1.6rem">14</div>
+        <div class="kpi-sub">awaiting partner sign-off</div>
+      </div>
+      <div class="kpi-card kpi-red">
+        <div class="kpi-label">Flagged Records</div>
+        <div class="kpi-value" style="font-size:1.6rem">7</div>
+        <div class="kpi-sub">require investigation</div>
+      </div>
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-label">Avg. Delivery Time</div>
+        <div class="kpi-value" style="font-size:1.6rem">18<span style="font-size:1rem">d</span></div>
+        <div class="kpi-sub">from dispatch to confirmation</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">School Delivery Log</span>
+        <span class="panel-tag">Oct–Nov 2024</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>School Name</th>
+            <th>Region</th>
+            <th>Units Sent</th>
+            <th>Units Confirmed</th>
+            <th>Delivery Date</th>
+            <th>Partner Contact</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Mzuzu Primary School</td><td>Northern</td><td>32</td><td>32</td><td>01 Nov 2024</td><td>M. Banda</td><td><span class="badge b-ok">Verified</span></td></tr>
+          <tr><td>Blantyre Girls Secondary</td><td>Southern</td><td>48</td><td>48</td><td>28 Oct 2024</td><td>C. Phiri</td><td><span class="badge b-ok">Verified</span></td></tr>
+          <tr><td>Kasungu Community School</td><td>Central</td><td>15</td><td>12</td><td>22 Oct 2024</td><td>T. Mkwanda</td><td><span class="badge b-warn">Pending</span></td></tr>
+          <tr><td>Lilongwe Technical Institute</td><td>Urban</td><td>60</td><td>60</td><td>18 Oct 2024</td><td>F. Chirwa</td><td><span class="badge b-ok">Verified</span></td></tr>
+          <tr><td>Nkhotakota Primary</td><td>Central</td><td>24</td><td>0</td><td>15 Oct 2024</td><td>—</td><td><span class="badge b-flag">Flagged</span></td></tr>
+          <tr><td>Zomba Girls School</td><td>Southern</td><td>27</td><td>27</td><td>10 Oct 2024</td><td>B. Kamanga</td><td><span class="badge b-ok">Verified</span></td></tr>
+          <tr><td>Dedza Secondary School</td><td>Central</td><td>20</td><td>—</td><td>—</td><td>J. Nkhoma</td><td><span class="badge b-warn">No Report</span></td></tr>
+          <tr><td>Ntchisi Primary</td><td>Central</td><td>18</td><td>—</td><td>—</td><td>—</td><td><span class="badge b-warn">No Report</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ======== TAB 3: DATA QUALITY ======== -->
+  <div id="tab-quality" class="tab-panel">
+
+    <div class="grid-4 mb">
+      <div class="kpi-card kpi-red">
+        <div class="kpi-label">High Priority</div>
+        <div class="kpi-value" style="font-size:1.6rem">2</div>
+        <div class="kpi-sub">resolve before grant report</div>
+      </div>
+      <div class="kpi-card kpi-amber">
+        <div class="kpi-label">Medium Priority</div>
+        <div class="kpi-value" style="font-size:1.6rem">3</div>
+        <div class="kpi-sub">investigate this week</div>
+      </div>
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-label">Low Priority</div>
+        <div class="kpi-value" style="font-size:1.6rem">2</div>
+        <div class="kpi-sub">review next cycle</div>
+      </div>
+      <div class="kpi-card kpi-green">
+        <div class="kpi-label">Resolved This Month</div>
+        <div class="kpi-value" style="font-size:1.6rem">11</div>
+        <div class="kpi-sub">flags closed out</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Active Data Flags</span>
+          <span class="panel-tag">requires action</span>
+        </div>
+        <div class="flag-item">
+          <div class="flag-icon fi-high">!</div>
+          <div class="flag-text">
+            <strong>Zero units confirmed — Nkhotakota Primary</strong>
+            <span>Logistics confirmed 24 units dispatched on 15 Oct but school report shows 0. Possible missing submission or data entry error. Contact partner M. Tembo urgently.</span>
+          </div>
+        </div>
+        <div class="flag-item">
+          <div class="flag-icon fi-high">!</div>
+          <div class="flag-text">
+            <strong>Duplicate school ID — Kasungu Community School</strong>
+            <span>Same school appears twice in database with different unit counts (12 and 15). One record may be a re-submission. Needs reconciliation before Q4 report.</span>
+          </div>
+        </div>
+        <div class="flag-item">
+          <div class="flag-icon fi-med">~</div>
+          <div class="flag-text">
+            <strong>Outlier beneficiary ratio — Mzuzu Urban</strong>
+            <span>Reports 420 students per computer. Regional average is 8. Likely a formula error in the submission spreadsheet — beneficiary total may have been entered in wrong column.</span>
+          </div>
+        </div>
+        <div class="flag-item">
+          <div class="flag-icon fi-med">~</div>
+          <div class="flag-text">
+            <strong>Missing Q3 reports — 3 schools</strong>
+            <span>Dedza Secondary, Ntchisi Primary, and Dowa District School have not submitted October data despite confirmed deliveries.</span>
+          </div>
+        </div>
+        <div class="flag-item">
+          <div class="flag-icon fi-low">i</div>
+          <div class="flag-text">
+            <strong>Incomplete contact records — 6 entries</strong>
+            <span>Partner contact name or phone number missing. Not urgent but should be completed during next partner check-in call.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Data Quality Guidelines</span>
+          <span class="panel-tag">how to assess</span>
+        </div>
+        <div style="font-size:0.62rem;color:var(--text-muted);margin-bottom:1rem;line-height:1.6">
+          These rules are applied automatically to catch inconsistencies. When a flag is raised, investigate the root cause — don't just correct the number.
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.7rem;background:var(--surface2);border-radius:4px;font-size:0.62rem">
+            <span style="color:var(--text)">Units confirmed = 0 but dispatch logged</span>
+            <span class="badge b-flag">High</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.7rem;background:var(--surface2);border-radius:4px;font-size:0.62rem">
+            <span style="color:var(--text)">Same school ID appears more than once</span>
+            <span class="badge b-flag">High</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.7rem;background:var(--surface2);border-radius:4px;font-size:0.62rem">
+            <span style="color:var(--text)">Students per computer &gt; 20 (regional avg: 8)</span>
+            <span class="badge b-warn">Medium</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.7rem;background:var(--surface2);border-radius:4px;font-size:0.62rem">
+            <span style="color:var(--text)">Delivery date more than 30 days old, no report</span>
+            <span class="badge b-warn">Medium</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.7rem;background:var(--surface2);border-radius:4px;font-size:0.62rem">
+            <span style="color:var(--text)">Missing partner contact details</span>
+            <span class="badge b-info">Low</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.7rem;background:var(--surface2);border-radius:4px;font-size:0.62em">
+            <span style="color:var(--text)">Units confirmed &gt; units dispatched</span>
+            <span class="badge b-flag">High</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== TAB 4: BENEFICIARY FEEDBACK ======== -->
+  <div id="tab-feedback" class="tab-panel">
+
+    <div class="grid-4 mb">
+      <div class="kpi-card kpi-green">
+        <div class="kpi-label">Testimonials Collected</div>
+        <div class="kpi-value" style="font-size:1.6rem">34</div>
+        <div class="kpi-sub">this programme cycle</div>
+      </div>
+      <div class="kpi-card kpi-amber">
+        <div class="kpi-label">Schools Represented</div>
+        <div class="kpi-value" style="font-size:1.6rem">21</div>
+        <div class="kpi-sub">across 3 regions</div>
+      </div>
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-label">Used in Donor Reports</div>
+        <div class="kpi-value" style="font-size:1.6rem">12</div>
+        <div class="kpi-sub">testimonials published</div>
+      </div>
+      <div class="kpi-card kpi-red">
+        <div class="kpi-label">Awaiting Translation</div>
+        <div class="kpi-value" style="font-size:1.6rem">6</div>
+        <div class="kpi-sub">Chichewa → English</div>
+      </div>
+    </div>
+
+    <div class="grid-3 mb">
+      <div class="testimonial-card">
+        <div class="testimonial-text">Before these computers arrived, I had never typed anything in my life. Now I help my teacher prepare documents. I want to become a software developer one day.</div>
+        <div class="testimonial-meta">
+          <div class="testimonial-who">
+            <strong>Chisomo M., age 15</strong>
+            <span>Mzuzu Primary School · Northern Region</span>
+          </div>
+          <span class="impact-pill">Student</span>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-text">The computers have transformed how I teach. I can now show students real examples, not just diagrams in a textbook. Attendance in my IT class has doubled.</div>
+        <div class="testimonial-meta">
+          <div class="testimonial-who">
+            <strong>Mr. Phiri, Teacher</strong>
+            <span>Blantyre Girls Secondary · Southern Region</span>
+          </div>
+          <span class="impact-pill">Educator</span>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-text">Our school was always behind on technology. This year, three of our students passed the national computer literacy exam for the first time. The community is proud.</div>
+        <div class="testimonial-meta">
+          <div class="testimonial-who">
+            <strong>Headteacher Banda</strong>
+            <span>Zomba Girls School · Southern Region</span>
+          </div>
+          <span class="impact-pill">Leadership</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Feedback Log</span>
+        <span class="panel-tag">all entries</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Contributor</th>
+            <th>Role</th>
+            <th>School</th>
+            <th>Region</th>
+            <th>Collected</th>
+            <th>Used In</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Chisomo Mwale</td><td>Student</td><td>Mzuzu Primary</td><td>Northern</td><td>02 Nov 2024</td><td>Q4 Donor Report</td><td><span class="badge b-ok">Published</span></td></tr>
+          <tr><td>Mr. Phiri</td><td>Teacher</td><td>Blantyre Girls Sec.</td><td>Southern</td><td>30 Oct 2024</td><td>Website</td><td><span class="badge b-ok">Published</span></td></tr>
+          <tr><td>Headteacher Banda</td><td>Leadership</td><td>Zomba Girls</td><td>Southern</td><td>25 Oct 2024</td><td>Grant Application</td><td><span class="badge b-ok">Published</span></td></tr>
+          <tr><td>Grace Tembo</td><td>Student</td><td>Kasungu Comm.</td><td>Central</td><td>20 Oct 2024</td><td>—</td><td><span class="badge b-warn">Pending Review</span></td></tr>
+          <tr><td>Mrs. Chirwa</td><td>Teacher</td><td>Lilongwe Tech.</td><td>Urban</td><td>18 Oct 2024</td><td>—</td><td><span class="badge b-info">Needs Translation</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ======== TAB 5: DATA COLLECTION FORM ======== -->
+  <div id="tab-collection" class="tab-panel">
+
+    <div class="grid-2">
+      <div>
+        <div class="panel mb">
+          <div class="panel-header">
+            <span class="panel-title">Partner Data Submission Form</span>
+            <span class="panel-tag">required monthly</span>
+          </div>
+          <div style="font-size:0.62rem;color:var(--text-muted);margin-bottom:1.25rem;line-height:1.6;padding:0.7rem;background:var(--surface2);border-radius:4px;border-left:2px solid var(--accent2)">
+            📌 Complete this form within <strong style="color:var(--text)">7 days of delivery</strong>. Fields marked <span class="required-mark">*</span> are required. Contact your programme coordinator if you are unsure about any field.
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">1. School &amp; Partner Details</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>School Name <span class="required-mark">*</span></label>
+                <input type="text" placeholder="e.g. Mzuzu Primary School">
+              </div>
+              <div class="form-group">
+                <label>School ID <span class="required-mark">*</span></label>
+                <input type="text" placeholder="e.g. MWI-NOR-042">
+                <span class="form-hint">Find your ID in the partner welcome letter</span>
+              </div>
+              <div class="form-group">
+                <label>Region <span class="required-mark">*</span></label>
+                <select>
+                  <option value="">Select region...</option>
+                  <option>Central Malawi</option>
+                  <option>Northern Malawi</option>
+                  <option>Southern Malawi</option>
+                  <option>Lilongwe Urban</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Contact Person <span class="required-mark">*</span></label>
+                <input type="text" placeholder="Full name">
+              </div>
+              <div class="form-group">
+                <label>Contact Phone</label>
+                <input type="text" placeholder="+265 ...">
+              </div>
+              <div class="form-group">
+                <label>Contact Email</label>
+                <input type="email" placeholder="school@example.com">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">2. Delivery Information</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Units Received <span class="required-mark">*</span></label>
+                <input type="number" placeholder="e.g. 32" min="0">
+                <span class="form-hint">Count all computers received, including any damaged</span>
+              </div>
+              <div class="form-group">
+                <label>Units in Working Condition <span class="required-mark">*</span></label>
+                <input type="number" placeholder="e.g. 30" min="0">
+              </div>
+              <div class="form-group">
+                <label>Date Received <span class="required-mark">*</span></label>
+                <input type="date">
+              </div>
+              <div class="form-group">
+                <label>Delivery Condition</label>
+                <select>
+                  <option value="">Select...</option>
+                  <option>Good — all items intact</option>
+                  <option>Minor damage — some packaging damaged</option>
+                  <option>Significant damage — items affected</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">3. Impact &amp; Beneficiaries</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Total Students with Access <span class="required-mark">*</span></label>
+                <input type="number" placeholder="e.g. 250" min="0">
+                <span class="form-hint">How many students will use these computers this term?</span>
+              </div>
+              <div class="form-group">
+                <label>Female Students</label>
+                <input type="number" placeholder="e.g. 120" min="0">
+              </div>
+              <div class="form-group">
+                <label>Teachers Trained</label>
+                <input type="number" placeholder="e.g. 3" min="0">
+              </div>
+              <div class="form-group">
+                <label>Subjects Using Computers</label>
+                <input type="text" placeholder="e.g. IT, Maths, Science">
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:0.75rem">
+              <label>Additional Notes / Observations</label>
+              <textarea placeholder="Any challenges, highlights, or context you'd like to share about the delivery or how the computers are being used..."></textarea>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;margin-top:0.5rem">
+            <button class="btn" onclick="submitForm()">Submit Report</button>
+            <button class="btn btn-outline">Save Draft</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guidelines sidebar -->
+      <div>
+        <div class="panel mb">
+          <div class="panel-header">
+            <span class="panel-title">Reporting Guidelines</span>
+            <span class="panel-tag">for partners</span>
+          </div>
+          <div class="guideline-step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <strong>Submit within 7 days of delivery</strong>
+              <p>Timely data allows us to track programme progress accurately and report to donors. Late submissions create data gaps that are difficult to reconcile.</p>
+            </div>
+          </div>
+          <div class="guideline-step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <strong>Count computers physically, not from paperwork</strong>
+              <p>Always do a physical count of received units. Do not copy the number from the dispatch note — discrepancies need to be captured and reported.</p>
+            </div>
+          </div>
+          <div class="guideline-step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <strong>Report students who will actually use the computers</strong>
+              <p>Give a realistic estimate based on your timetable — not the total school roll. This keeps our impact data credible.</p>
+              <ul>
+                <li>Include students from all year groups who will have scheduled access</li>
+                <li>Do not include teachers in student counts</li>
+              </ul>
+            </div>
+          </div>
+          <div class="guideline-step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <strong>Report problems — they help us improve</strong>
+              <p>If computers arrived damaged, if the School ID is wrong, or if you're unsure about any field — report it. Problems caught early are easy to fix.</p>
+            </div>
+          </div>
+          <div class="guideline-step">
+            <div class="step-num">5</div>
+            <div class="step-content">
+              <strong>Contact your coordinator if unsure</strong>
+              <p>Don't guess on any field. An incorrect submission creates more work than a late one. Email: data@example.org</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Why This Data Matters</span>
+          </div>
+          <div style="font-size:0.62rem;color:var(--text-muted);line-height:1.65">
+            <p style="margin-bottom:0.6rem">Every data point you submit directly contributes to:</p>
+            <div style="display:flex;flex-direction:column;gap:0.4rem">
+              <div style="padding:0.5rem;background:var(--surface2);border-radius:4px">📊 <strong style="color:var(--text)">Programme planning</strong> — deciding where to send computers next</div>
+              <div style="padding:0.5rem;background:var(--surface2);border-radius:4px">💰 <strong style="color:var(--text)">Donor reporting</strong> — showing funders their money has impact</div>
+              <div style="padding:0.5rem;background:var(--surface2);border-radius:4px">📣 <strong style="color:var(--text)">Communications</strong> — real stories for our website and reports</div>
+              <div style="padding:0.5rem;background:var(--surface2);border-radius:4px">🌍 <strong style="color:var(--text)">Global expansion</strong> — proving the model works to reach more countries</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== TAB 6: GRANT REPORTING ======== -->
+  <div id="tab-grants" class="tab-panel">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div>
+        <div style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:0.3rem">Current Report</div>
+        <div style="font-family:'Fraunces',serif;font-size:1.4rem;font-weight:900;color:var(--text)">Q4 2024 Impact Report <span style="color:var(--accent)">Draft</span></div>
+      </div>
+      <div style="display:flex;gap:0.5rem">
+        <button class="btn btn-outline" style="font-size:0.6rem">Export PDF</button>
+        <button class="btn" style="font-size:0.6rem">Mark as Final</button>
+      </div>
+    </div>
+
+    <div class="grid-2 mb">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Q4 Programme Outcomes</span>
+          <span class="panel-tag">Oct–Dec 2024</span>
+        </div>
+        <div class="grant-kpi">
+          <div class="grant-kpi-icon" style="background:rgba(232,168,56,0.1)">💻</div>
+          <div class="grant-kpi-text">
+            <strong>1,847 computers deployed in Q4</strong>
+            <span>Against a Q4 target of 1,500 — 123% of target achieved</span>
+          </div>
+        </div>
+        <div class="grant-kpi">
+          <div class="grant-kpi-icon" style="background:rgba(63,185,80,0.1)">🏫</div>
+          <div class="grant-kpi-text">
+            <strong>38 new schools onboarded</strong>
+            <span>Across Central and Southern regions; 12 in underserved rural areas</span>
+          </div>
+        </div>
+        <div class="grant-kpi">
+          <div class="grant-kpi-icon" style="background:rgba(88,166,255,0.1)">👩‍🎓</div>
+          <div class="grant-kpi-text">
+            <strong>14,760 students gained computer access</strong>
+            <span>52% female; 8 students per device average</span>
+          </div>
+        </div>
+        <div class="grant-kpi">
+          <div class="grant-kpi-icon" style="background:rgba(63,185,80,0.1)">♻️</div>
+          <div class="grant-kpi-text">
+            <strong>~5.5 tonnes of e-waste diverted</strong>
+            <span>Refurbished units that would otherwise go to landfill</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Narrative Summary</span>
+          <span class="panel-tag">for donor communication</span>
+        </div>
+        <div class="narrative-block">
+          Q4 2024 marks our strongest quarter yet, with 1,847 computers reaching 38 schools across Malawi — surpassing our quarterly target by 23%. Southern Malawi led regional performance at 84% of annual target, driven by strengthened partnerships with local district councils.
+        </div>
+        <div class="narrative-block">
+          A key challenge this quarter was data completeness: 7 schools submitted incomplete or inconsistent reports. We have introduced a revised partner submission form with clearer guidance, which we expect to reduce data quality flags by approximately 60% in Q1 2025.
+        </div>
+        <div class="narrative-block">
+          Student beneficiary stories collected this quarter highlight the programme's human impact. Chisomo Mwale, 15, from Mzuzu Primary, described the computers as opening a door she never knew existed — she is now preparing for a national IT exam.
+        </div>
+        <div style="font-size:0.6rem;color:var(--text-dim);margin-top:0.6rem">Auto-drafted from programme data · Review before sending</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Grant Report Checklist</span>
+        <span class="panel-tag">Q4 submission</span>
+      </div>
+      <div class="grid-3">
+        <div>
+          <div style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent3);margin-bottom:0.6rem">✓ Complete</div>
+          <div style="display:flex;flex-direction:column;gap:0.35rem;font-size:0.62rem;color:var(--text-muted)">
+            <div>✓ Total computers deployed</div>
+            <div>✓ Schools reached by region</div>
+            <div>✓ Student beneficiary totals</div>
+            <div>✓ Gender breakdown</div>
+            <div>✓ E-waste calculation</div>
+            <div>✓ 3 testimonials included</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);margin-bottom:0.6rem">⚠ In Progress</div>
+          <div style="display:flex;flex-direction:column;gap:0.35rem;font-size:0.62rem;color:var(--text-muted)">
+            <div>~ Resolve 2 high-priority data flags</div>
+            <div>~ Confirm Nkhotakota delivery figures</div>
+            <div>~ Translate 2 Chichewa testimonials</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent4);margin-bottom:0.6rem">✗ Outstanding</div>
+          <div style="display:flex;flex-direction:column;gap:0.35rem;font-size:0.62rem;color:var(--text-muted)">
+            <div>✗ Q4 photo evidence from 3 schools</div>
+            <div>✗ Head of Programmes sign-off</div>
+            <div>✗ Final submission to donor portal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <span>Digital Education Impact Tracker · Built with open data principles · github.com/nisha-jidla</span>
+    <span id="footer-date"></span>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast">✓ Report submitted successfully</div>
+
+<script>
+  // Timestamp
+  const now = new Date();
+  document.getElementById('ts').textContent =
+    'Updated: ' + now.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('footer-date').textContent =
+    now.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+
+  // Tab switching
+  function showTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+    if (id === 'overview') {
+      setTimeout(drawChart, 50);
+      setTimeout(animateProgress, 100);
+    }
+  }
+
+  // Count-up
+  function countUp(el) {
+    const t = parseInt(el.dataset.t);
+    const dur = 1600;
+    const start = performance.now();
+    (function update(time) {
+      const p = Math.min((time - start) / dur, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(e * t).toLocaleString();
+      if (p < 1) requestAnimationFrame(update);
+    })(performance.now());
+  }
+
+  setTimeout(() => document.querySelectorAll('.cu').forEach(countUp), 200);
+
+  // Progress bars
+  function animateProgress() {
+    document.querySelectorAll('.progress-fill[data-w]').forEach(el => {
+      el.style.width = el.dataset.w + '%';
+    });
+  }
+  setTimeout(animateProgress, 400);
+
+  // Chart
+  function drawChart() {
+    const canvas = document.getElementById('trendChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const W = canvas.parentElement.offsetWidth;
+    const H = 160;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.scale(dpr, dpr);
+
+    const pad = {top:20,right:16,bottom:28,left:36};
+    const cW = W - pad.left - pad.right;
+    const cH = H - pad.top - pad.bottom;
+    const months = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+    const data   = [180,220,310,290,420,480,520,490,610,580,670,720];
+    const target = [300,300,350,350,400,400,450,450,500,500,550,600];
+    const max = 800;
+
+    const xp = i => pad.left + (i/(months.length-1))*cW;
+    const yp = v => pad.top + cH - (v/max)*cH;
+
+    // Grid
+    ctx.strokeStyle='rgba(48,54,61,0.6)'; ctx.lineWidth=1;
+    [0,200,400,600,800].forEach(v=>{
+      const y=yp(v);
+      ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(W-pad.right,y); ctx.stroke();
+      ctx.fillStyle='rgba(125,133,144,0.6)'; ctx.font='8px DM Mono,monospace';
+      ctx.textAlign='right'; ctx.fillText(v,pad.left-4,y+3);
+    });
+
+    // Target dashed
+    ctx.strokeStyle='rgba(88,166,255,0.25)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+    ctx.beginPath();
+    target.forEach((v,i)=>i===0?ctx.moveTo(xp(i),yp(v)):ctx.lineTo(xp(i),yp(v)));
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Area
+    const grad = ctx.createLinearGradient(0,pad.top,0,pad.top+cH);
+    grad.addColorStop(0,'rgba(232,168,56,0.2)'); grad.addColorStop(1,'rgba(232,168,56,0)');
+    ctx.beginPath();
+    data.forEach((v,i)=>i===0?ctx.moveTo(xp(i),yp(v)):ctx.lineTo(xp(i),yp(v)));
+    ctx.lineTo(xp(data.length-1),yp(0)); ctx.lineTo(xp(0),yp(0)); ctx.closePath();
+    ctx.fillStyle=grad; ctx.fill();
+
+    // Line
+    ctx.strokeStyle='#e8a838'; ctx.lineWidth=2; ctx.lineJoin='round';
+    ctx.beginPath();
+    data.forEach((v,i)=>i===0?ctx.moveTo(xp(i),yp(v)):ctx.lineTo(xp(i),yp(v)));
+    ctx.stroke();
+
+    // Points
+    data.forEach((v,i)=>{
+      ctx.beginPath(); ctx.arc(xp(i),yp(v),3,0,Math.PI*2);
+      ctx.fillStyle='#e8a838'; ctx.fill();
+      ctx.strokeStyle='#0d1117'; ctx.lineWidth=1.5; ctx.stroke();
+    });
+
+    // Month labels
+    ctx.fillStyle='rgba(125,133,144,0.7)'; ctx.font='8px DM Mono,monospace'; ctx.textAlign='center';
+    months.forEach((m,i)=>ctx.fillText(m,xp(i),H-6));
+  }
+
+  setTimeout(drawChart, 100);
+  window.addEventListener('resize', drawChart);
+
+  // Form submit
+  function submitForm() {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>
